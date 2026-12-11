@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="brand" href="/dashboard">Task Manager</a>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/tasks">My Tasks</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Welcome, <%= user.username %></h1>
+        <p><%= user.email %></p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p>Total Tasks</p>
+                <h2><%= total %></h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Tasks</p>
+                <h2 class="pending-text"><%= pending %></h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Completed Tasks</p>
+                <h2 class="completed-text"><%= completed %></h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Manage your tasks</h2>
+            <p>Create, organize and track your daily tasks.</p>
+
+            <div class="actions">
+                <a class="btn" href="/tasks">View Tasks</a>
+                <a class="btn secondary" href="/tasks/add">Add New Task</a>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Task</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="brand" href="/dashboard">Task Manager</a>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/tasks">My Tasks</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="form-panel">
+            <h1>Create Task</h1>
+            <p>Enter the details of your new task.</p>
+
+            <% if (error) { %>
+                <div class="error"><%= error %></div>
+            <% } %>
+
+            <form action="/tasks/add" method="POST">
+                <label>Title</label>
+                <input type="text" name="title" maxlength="255" required>
+
+                <label>Description</label>
+                <textarea name="description" rows="5"></textarea>
+
+                <label>Due Date</label>
+                <input type="date" name="dueDate">
+
+                <label>Status</label>
+                <select name="status">
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                </select>
+
+                <button type="submit">Create Task</button>
+                <a class="btn secondary" href="/tasks">Cancel</a>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>

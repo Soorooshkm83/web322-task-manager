@@ -1,0 +1,74 @@
+require("dotenv").config();
+
+const express = require("express");
+const path = require("path");
+const clientSessions = require("client-sessions");
+
+const connectMongoDB = require("./config/mongodb");
+const sequelize = require("./config/postgres");
+
+const authRoutes = require("./routes/auth");
+const taskRoutes = require("./routes/tasks");
+
+const User = require("./models/User");
+require("./models/Task");
+
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
+
+app.use(clientSessions({
+    cookieName: "session",
+    secret: process.env.SESSION_SECRET,
+    duration: 30 * 60 * 1000,
+    activeDuration: 0,
+    cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production"
+    }
+}));
+
+app.use((req, res, next) => {
+    res.locals.user = req.session.user || null;
+    next();
+});
+
+app.get("/", (req, res) => {
+    res.redirect(req.session.user ? "/dashboard" : "/login");
+});
+
+app.use("/", authRoutes);
+app.use("/", taskRoutes);
+
+app.use((req, res) => {
+    res.status(404).send("Page not found.");
+});
+
+async function start() {
+    try {
+        await connectMongoDB();
+        await User.init();
+
+        await sequelize.authenticate();
+        console.log("PostgreSQL connected");
+
+        await sequelize.sync();
+        console.log("Database models synchronized");
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error(error.message);
+        process.exit(1);
+    }
+}
+
+start();
