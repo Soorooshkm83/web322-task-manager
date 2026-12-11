@@ -88,7 +88,7 @@ router.post("/login", async (req, res) => {
             email: user.email
         };
 
-        res.redirect("/dashboard");
+        return res.redirect(303, "/dashboard");
 
     } catch (error) {
         console.error(error.message);
