@@ -15,6 +15,9 @@ const User = require("./models/User");
 require("./models/Task");
 
 const app = express();
+app.get("/health", (req, res) => {
+    res.status(200).send("Server is working");
+});
 const PORT = process.env.PORT || 8080;
 
 app.set("view engine", "ejs");
@@ -83,13 +86,17 @@ if (require.main === module) {
             process.exit(1);
         });
 }
-
 module.exports = async (req, res) => {
+    if (req.url === "/health") {
+        return app(req, res);
+    }
+
     try {
         await initialize();
         app(req, res);
     } catch (error) {
         console.error("Initialization failed:", error);
-        res.status(500).send("Database connection failed.");
+        res.statusCode = 500;
+        res.end("Database connection failed.");
     }
 };
