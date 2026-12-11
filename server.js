@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -51,24 +52,44 @@ app.use((req, res) => {
     res.status(404).send("Page not found.");
 });
 
-async function start() {
-    try {
-        await connectMongoDB();
-        await User.init();
+let initialization;
 
-        await sequelize.authenticate();
-        console.log("PostgreSQL connected");
-
-        await sequelize.sync();
-        console.log("Database models synchronized");
-
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
+function initialize() {
+    if (!initialization) {
+        initialization = (async () => {
+            await connectMongoDB();
+            await User.init();
+            await sequelize.authenticate();
+            await sequelize.sync();
+            console.log("Databases connected");
+        })().catch(error => {
+            initialization = null;
+            throw error;
         });
-    } catch (error) {
-        console.error(error.message);
-        process.exit(1);
     }
+
+    return initialization;
 }
 
-start();
+if (require.main === module) {
+    initialize()
+        .then(() => {
+            app.listen(PORT, () => {
+                console.log(`Server running on port ${PORT}`);
+            });
+        })
+        .catch(error => {
+            console.error(error);
+            process.exit(1);
+        });
+}
+
+module.exports = async (req, res) => {
+    try {
+        await initialize();
+        app(req, res);
+    } catch (error) {
+        console.error("Initialization failed:", error);
+        res.status(500).send("Database connection failed.");
+    }
+};
