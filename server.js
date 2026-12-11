@@ -15,6 +15,12 @@ const User = require("./models/User");
 require("./models/Task");
 
 const app = express();
+app.set("trust proxy", 1);
+
+app.use((req, res, next) => {
+    req.connection.proxySecure = req.secure;
+    next();
+});
 app.get("/health", (req, res) => {
     res.status(200).send("Server is working");
 });
